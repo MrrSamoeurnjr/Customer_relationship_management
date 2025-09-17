@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  password   String?
+  role       String    @default("user")
+  created_at DateTime  @default(now())
+  customers  customers[]
+  interactions interactions[]
+  deals      deals[]
+}
+
+model customers {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String?
+  phone      String?
+  company    String?
+  status     String    @default("active")
+  created_at DateTime  @default(now())
+  user_id    Int
+  user       users     @relation(fields: [user_id], references: [id])
+  interactions interactions[]
+  invoices   invoices[]
+  deals      deals[]
+}
+
+model interactions {
+  id         Int       @id @default(autoincrement())
+  customer_id Int
+  customer   customers @relation(fields: [customer_id], references: [id])
+  type       String
+  notes      String?
+  date       DateTime  @default(now())
+  user_id    Int
+  user       users     @relation(fields: [user_id], references: [id])
+}
+
+model invoices {
+  id         Int       @id @default(autoincrement())
+  customer_id Int
+  customer   customers @relation(fields: [customer_id], references: [id])
+  amount     Float
+  status     String    @default("pending")
+  due_date   DateTime?
+  created_at DateTime  @default(now())
+}
+
+model deals {
+  id         Int       @id @default(autoincrement())
+  customer_id Int
+  customer   customers @relation(fields: [customer_id], references: [id])
+  title      String
+  amount     Float?
+  stage      String
+  created_at DateTime  @default(now())
+  user_id    Int
+  user       users     @relation(fields: [user_id], references: [id])
+}
